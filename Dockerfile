@@ -35,7 +35,7 @@ RUN syft scan . -q --exclude "**/.*/**" --source-name dbtool --source-version "$
       -o "cyclonedx-json=/build/sbom/dbtool.cdx.json" \
       -o "spdx-json=/build/sbom/dbtool.spdx-json"
 
-RUN GOOS=$TARGETOS GOARCH=$TARGETARCH CGO_ENABLED=0 go build -a -o dbtool -ldflags="-X 'main.Version=$VERSION'" ./cmd/dbtool
+RUN GOOS=$TARGETOS GOARCH=$TARGETARCH CGO_ENABLED=0 go build -trimpath -a -o dbtool -ldflags="-s -w -X 'main.Version=$VERSION'" ./cmd/dbtool
 
 FROM scratch AS dbtool
 
