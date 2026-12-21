@@ -116,25 +116,30 @@ func TestGetFileType(t *testing.T) {
 }
 
 func TestGetFileHash(t *testing.T) {
+	validDir := filepath.Join("..", "..", "testing", "samples", "valid")
+
 	t.Run("Hash of existing file", func(t *testing.T) {
-		testFile := filepath.Join("..", "..", "testing", "samples", "valid", "001_valid.sql")
-		hash, err := getFileHash(testFile)
+		hash, err := getFileHash(validDir, "001_valid.sql")
 		assert.NoError(t, err)
 		assert.NotEmpty(t, hash)
 		assert.Len(t, hash, 64) // SHA256 produces 64 hex characters
 	})
 
 	t.Run("Hash is consistent", func(t *testing.T) {
-		testFile := filepath.Join("..", "..", "testing", "samples", "valid", "001_valid.sql")
-		hash1, err1 := getFileHash(testFile)
-		hash2, err2 := getFileHash(testFile)
+		hash1, err1 := getFileHash(validDir, "001_valid.sql")
+		hash2, err2 := getFileHash(validDir, "001_valid.sql")
 		assert.NoError(t, err1)
 		assert.NoError(t, err2)
 		assert.Equal(t, hash1, hash2)
 	})
 
 	t.Run("Non-existent file returns error", func(t *testing.T) {
-		_, err := getFileHash("/non/existent/file.sql")
+		_, err := getFileHash(validDir, "missing.sql")
+		assert.Error(t, err)
+	})
+
+	t.Run("A path leaving the migrations directory is refused", func(t *testing.T) {
+		_, err := getFileHash(validDir, filepath.Join("..", "test-dir", "subdir4", "init2.sql"))
 		assert.Error(t, err)
 	})
 }

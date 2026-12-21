@@ -191,7 +191,7 @@ func readDir(files *[]sqlFile, rootDir string, subDir string) error {
 		case fileTypeSql:
 		}
 
-		fileHash, err := getFileHash(filepath.Join(rootDir, entryPath))
+		fileHash, err := getFileHash(rootDir, entryPath)
 		if err != nil {
 			return err
 		}
@@ -223,9 +223,9 @@ func getFileType(name string) fileType {
 	return fileTypeUnknown
 }
 
-// getFileHash returns the sha256 checksum of the file
-func getFileHash(path string) (string, error) {
-	f, err := os.Open(path) //nolint:gosec // G304: path comes from walking the operator-configured migrations directory
+// getFileHash returns the sha256 checksum of the file at path, which must stay inside rootDir.
+func getFileHash(rootDir, path string) (string, error) {
+	f, err := os.OpenInRoot(rootDir, path)
 	if err != nil {
 		return "", err
 	}
@@ -331,7 +331,7 @@ func applyMigrations(ctx context.Context, conn *pgx.Conn, rootDir string, files 
 
 		logger.Info("Running migration...", zap.String("file", f.path))
 
-		fd, err := os.Open(filepath.Join(rootDir, f.path)) //nolint:gosec // G304: path comes from walking the operator-configured migrations directory
+		fd, err := os.OpenInRoot(rootDir, f.path)
 		if err != nil {
 			logger.Fatal("Could not open migration file", zap.Error(err))
 		}
